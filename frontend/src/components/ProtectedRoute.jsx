@@ -5,7 +5,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   const { token, role } = useAuth();
 
   if (!token) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {

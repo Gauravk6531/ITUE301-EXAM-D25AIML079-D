@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import NavBar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -10,42 +11,46 @@ const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+    <div style={{ maxWidth: '880px', margin: '0 auto' }}>
+      <NavBar />
 
-      <Route
-        path="/book"
-        element={
-          <ProtectedRoute allowedRoles={['customer']}>
-            <BookParcelPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/my-parcels"
-        element={
-          <ProtectedRoute allowedRoles={['customer']}>
-            <MyParcelsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="/parcels" element={<Navigate to="/my-parcels" replace />} />
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      <Route
-        path="/agent"
-        element={
-          <ProtectedRoute allowedRoles={['agent']}>
-            <Suspense fallback={<p>Loading agent tools…</p>}>
-              <AgentPanel />
-            </Suspense>
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/book"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <BookParcelPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-parcels"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <MyParcelsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/parcels" element={<Navigate to="/my-parcels" replace />} />
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+        <Route
+          path="/agent"
+          element={
+            <ProtectedRoute allowedRoles={['agent']}>
+              <Suspense fallback={<p>Loading agent tools…</p>}>
+                <AgentPanel />
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
   );
 }
 

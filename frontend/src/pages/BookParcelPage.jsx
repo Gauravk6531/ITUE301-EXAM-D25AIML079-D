@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
 
 export default function BookParcelPage() {
   const [hubs, setHubs] = useState([]);
@@ -13,7 +11,12 @@ export default function BookParcelPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { customer, logout } = useAuth();
+  // Derived during render (not stored in separate state)
+  const numericWeight = Number(weightKg);
+  const estimatedCharge =
+    weightKg !== '' && !Number.isNaN(numericWeight) && numericWeight > 0
+      ? Math.round((50 + 20 * numericWeight) * (serviceType === 'express' ? 1.5 : 1))
+      : 0;
 
   useEffect(() => {
     const fetchHubs = async () => {
@@ -58,19 +61,12 @@ export default function BookParcelPage() {
   };
 
   return (
-    <div style={{ maxWidth: '500px', margin: '40px auto', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>Book a Parcel</h2>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <span>{customer?.name}</span>
-          <Link to="/my-parcels">My Parcels</Link>
-          <button type="button" onClick={logout}>Logout</button>
-        </div>
-      </div>
+    <div style={{ maxWidth: '500px', margin: '0 auto' }}>
+      <h2>Book a Parcel</h2>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p style={{ color: '#dc2626' }}>{error}</p>}
       {trackingId && (
-        <p style={{ color: 'green', fontWeight: 'bold' }}>
+        <p style={{ color: '#16a34a', fontWeight: 'bold' }}>
           Parcel booked! Tracking ID: {trackingId}
         </p>
       )}
@@ -83,7 +79,7 @@ export default function BookParcelPage() {
             value={originHubId}
             onChange={(e) => setOriginHubId(e.target.value)}
             required
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
+            style={{ marginTop: '4px' }}
           >
             <option value="">Select a hub</option>
             {hubs.map((hub) => (
@@ -102,7 +98,7 @@ export default function BookParcelPage() {
             value={destinationCity}
             onChange={(e) => setDestinationCity(e.target.value)}
             required
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
+            style={{ marginTop: '4px' }}
           />
         </div>
 
@@ -117,24 +113,28 @@ export default function BookParcelPage() {
             value={weightKg}
             onChange={(e) => setWeightKg(e.target.value)}
             required
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
+            style={{ marginTop: '4px' }}
           />
         </div>
 
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '12px' }}>
           <label htmlFor="serviceType">Service Type</label>
           <select
             id="serviceType"
             value={serviceType}
             onChange={(e) => setServiceType(e.target.value)}
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
+            style={{ marginTop: '4px' }}
           >
             <option value="standard">Standard</option>
             <option value="express">Express</option>
           </select>
         </div>
 
-        <button type="submit" disabled={loading} style={{ width: '100%', padding: '10px' }}>
+        <p style={{ fontWeight: '600', marginBottom: '16px', color: '#0f172a' }}>
+          Estimated charge: ₹{estimatedCharge}
+        </p>
+
+        <button type="submit" disabled={loading} style={{ width: '100%' }}>
           {loading ? 'Booking...' : 'Book Parcel'}
         </button>
       </form>
