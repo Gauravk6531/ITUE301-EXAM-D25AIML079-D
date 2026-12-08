@@ -2,11 +2,7 @@ const mongoose = require('mongoose');
 const Parcel = require('../models/Parcel');
 const Hub = require('../models/Hub');
 
-const NEXT_STATUS = {
-  booked: 'in-transit',
-  'in-transit': 'out-for-delivery',
-  'out-for-delivery': 'delivered',
-};
+const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
 /**
  * Generate a unique tracking ID with prefix SP + timestamp + 4 random digits.
@@ -25,17 +21,10 @@ const bookParcel = async (req, res, next) => {
     const { originHubId, destinationCity, weightKg, serviceType } = req.body;
 
     const hub = await Hub.findById(originHubId);
-    if (!hub) {
-      return res.status(404).json({
-        success: false,
-        message: 'Origin hub not found',
-      });
-    }
-
-    if (!hub.isOperational) {
+    if (!hub || !hub.isOperational) {
       return res.status(400).json({
         success: false,
-        message: 'Selected origin hub is currently not operational',
+        message: 'Origin hub does not exist or is currently not operational',
       });
     }
 
@@ -168,8 +157,11 @@ const updateParcelStatus = async (req, res, next) => {
       });
     }
 
-    const expectedNext = NEXT_STATUS[parcel.status];
-    if (!expectedNext || status !== expectedNext) {
+    const currentIndex = FLOW.indexOf(parcel.status);
+    const newIndex = FLOW.indexOf(status);
+
+    if (currentIndex === -1 || newIndex !== currentIndex + 1) {
+      const expectedNext = currentIndex !== -1 ? FLOW[currentIndex + 1] : null;
       return res.status(400).json({
         success: false,
         message: expectedNext

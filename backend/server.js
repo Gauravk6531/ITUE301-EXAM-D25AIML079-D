@@ -5,6 +5,7 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
 const authRoutes = require('./routes/authRoutes');
+const hubRoutes = require('./routes/hubRoutes');
 const parcelRoutes = require('./routes/parcelRoutes');
 
 // Load environment variables from backend/.env
@@ -32,6 +33,7 @@ app.get('/health', (req, res) => {
 // 5. Mount API v1 routers
 const apiV1Router = express.Router();
 apiV1Router.use('/auth', authRoutes);
+apiV1Router.use('/hubs', hubRoutes);
 apiV1Router.use('/parcels', parcelRoutes);
 app.use('/api/v1', apiV1Router);
 
@@ -45,13 +47,37 @@ app.use((req, res) => {
 
 // 7. Global error handler (must be registered last)
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error(err.message);
+
+  if (err.name === 'ValidationError') {
+    const errors = Object.values(err.errors).map((e) => e.message);
+    return res.status(400).json({
+      success: false,
+      message: errors[0] || 'Validation error',
+      errors,
+    });
+  }
+
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyValue || {})[0] || 'Field';
+    return res.status(409).json({
+      success: false,
+      message: `${field} already exists`,
+    });
+  }
+
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: `Invalid ${err.path || 'ID'} format`,
+    });
+  }
 
   const statusCode = err.statusCode || 500;
   const message =
     statusCode === 500 ? 'Internal Server Error' : err.message || 'Request failed';
 
-  res.status(statusCode).json({
+  return res.status(statusCode).json({
     success: false,
     message,
   });
