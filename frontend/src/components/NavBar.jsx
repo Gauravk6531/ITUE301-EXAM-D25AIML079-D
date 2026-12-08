@@ -30,6 +30,7 @@ export default function NavBar() {
           </>
         )}
         {role === 'agent' && <Link to="/agent">Agent Panel</Link>}
+        {role === 'admin' && <Link to="/admin">Admin Panel</Link>}
       </div>
 
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>

@@ -9,7 +9,8 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {
-    const fallbackRoute = role === 'agent' ? '/agent' : '/my-parcels';
+    const fallbackRoute =
+      role === 'agent' ? '/agent' : role === 'admin' ? '/admin' : '/my-parcels';
     return <Navigate to={fallbackRoute} replace />;
   }
 

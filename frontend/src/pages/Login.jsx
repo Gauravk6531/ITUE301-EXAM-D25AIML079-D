@@ -22,7 +22,13 @@ export default function Login() {
       const { token, data } = response.data;
 
       login(data, token);
-      navigate(data.role === 'agent' ? '/agent' : '/my-parcels', { replace: true });
+      const nextRoute =
+        data.role === 'agent'
+          ? '/agent'
+          : data.role === 'admin'
+            ? '/admin'
+            : '/my-parcels';
+      navigate(nextRoute, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
     } finally {

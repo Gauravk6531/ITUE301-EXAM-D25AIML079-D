@@ -7,6 +7,7 @@ const requestLogger = require('./middleware/requestLogger');
 const authRoutes = require('./routes/authRoutes');
 const hubRoutes = require('./routes/hubRoutes');
 const parcelRoutes = require('./routes/parcelRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 // Register event listeners once at server startup
 require('./listeners/notificationListener');
@@ -38,6 +39,7 @@ const apiV1Router = express.Router();
 apiV1Router.use('/auth', authRoutes);
 apiV1Router.use('/hubs', hubRoutes);
 apiV1Router.use('/parcels', parcelRoutes);
+apiV1Router.use('/admin', adminRoutes);
 app.use('/api/v1', apiV1Router);
 
 // 6. 404 Not Found handler for unmatched routes
