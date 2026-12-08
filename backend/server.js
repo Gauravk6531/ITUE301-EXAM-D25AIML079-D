@@ -4,6 +4,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
+const authRoutes = require('./routes/authRoutes');
 
 // Load environment variables from backend/.env
 dotenv.config({ path: path.resolve(__dirname, '.env') });
@@ -27,8 +28,9 @@ app.get('/health', (req, res) => {
   });
 });
 
-// 5. Mount API v1 routers (feature routes will be added in later tasks)
+// 5. Mount API v1 routers
 const apiV1Router = express.Router();
+apiV1Router.use('/auth', authRoutes);
 app.use('/api/v1', apiV1Router);
 
 // 6. 404 Not Found handler for unmatched routes
