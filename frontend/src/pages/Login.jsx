@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
@@ -9,8 +9,14 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { token, role, login } = useAuth();
   const navigate = useNavigate();
+
+  if (token) {
+    const homeRoute =
+      role === 'agent' ? '/agent' : role === 'admin' ? '/admin' : '/my-parcels';
+    return <Navigate to={homeRoute} replace />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
