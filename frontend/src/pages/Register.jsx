@@ -7,6 +7,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
+  const [role, setRole] = useState('customer');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -18,7 +19,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await api.post('/auth/register', { name, email, password, phone });
+      await api.post('/auth/register', { name, email, password, phone, role });
       navigate('/login', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
@@ -69,7 +70,7 @@ export default function Register() {
           />
         </div>
 
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '12px' }}>
           <label htmlFor="phone">Phone</label>
           <input
             id="phone"
@@ -78,6 +79,19 @@ export default function Register() {
             onChange={(e) => setPhone(e.target.value)}
             style={{ width: '100%', padding: '8px', marginTop: '4px' }}
           />
+        </div>
+
+        <div style={{ marginBottom: '16px' }}>
+          <label htmlFor="role">Role</label>
+          <select
+            id="role"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            style={{ marginTop: '4px' }}
+          >
+            <option value="customer">Customer</option>
+            <option value="agent">Delivery Agent</option>
+          </select>
         </div>
 
         <button type="submit" disabled={loading} style={{ width: '100%', padding: '10px' }}>

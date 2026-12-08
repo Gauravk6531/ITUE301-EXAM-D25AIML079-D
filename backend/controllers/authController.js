@@ -19,7 +19,7 @@ const toSafeCustomer = (customer) => ({
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone, role } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -40,13 +40,14 @@ const register = async (req, res, next) => {
 
     const hashedPassword = await bcrypt.hash(String(password), 10);
 
-    // Always force role to 'customer' and ignore any client-supplied role
+    const assignedRole = role === 'agent' ? 'agent' : 'customer';
+
     const customer = await Customer.create({
       name: String(name).trim(),
       email: normalizedEmail,
       password: hashedPassword,
       phone: phone ? String(phone).trim() : undefined,
-      role: 'customer',
+      role: assignedRole,
     });
 
     return res.status(201).json({
